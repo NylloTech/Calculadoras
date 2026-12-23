@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090c">
+<meta name="description" content="Calcule acréscimos percentuais de forma rápida e simples.">
+<title>Calculadora de Taxa | ED Calhas</title>
+<style>
+
+:root{
+  color-scheme:dark;
+  --bg:#08090c;--surface:#111318;--surface-2:#181b22;--field:#0c0e12;
+  --line:#292e38;--gold:#d8b45a;--gold-2:#f0d58a;--red:#a92b35;
+  --text:#f5f5f6;--muted:#a3a8b3;--danger:#ff8585;--success:#8ed6ad;
+  --radius:18px;--shadow:0 24px 70px rgba(0,0,0,.42)
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;padding:34px 16px 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(216,180,90,.10),transparent 42%),var(--bg);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+main{
+  width:100%;max-width:480px;padding:30px;
+  background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 42%),var(--surface);
+  border:1px solid rgba(216,180,90,.38);border-radius:var(--radius);box-shadow:var(--shadow)
+}
+.marca{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto 22px;width:100%}
+.marca-nome{font-size:12px;letter-spacing:2.5px;font-weight:800;color:var(--gold-2)}
+.marca-sub{font-size:9px;letter-spacing:1.8px;color:var(--muted);margin-top:2px}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.5px;margin:0 0 7px;text-align:center;font-weight:750}
+.subtitulo{margin:0 0 26px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;color:#c6cad2;margin:0 0 9px}
+.preco,.percentual{
+  display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:var(--field);border:1px solid var(--line);border-radius:13px;transition:border-color .2s,box-shadow .2s
+}
+.preco{margin-bottom:20px}
+.preco span,.percentual span{color:var(--gold);font-size:17px;font-weight:650}
+.preco input,.percentual input{
+  width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text)
+}
+.preco input{padding:16px 0;font-size:30px;font-weight:750;letter-spacing:-.5px}
+.percentual input{padding:13px 0;font-size:18px;font-weight:650}
+.preco:focus-within,.percentual:focus-within,.campo input:focus,.campo select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,180,90,.12);outline:0
+}
+input::placeholder{color:#626875}
+.resultado{
+  margin-top:26px;padding:22px 18px 19px;border:1px solid rgba(216,180,90,.23);
+  border-radius:15px;background:linear-gradient(145deg,rgba(216,180,90,.075),transparent 70%),#0d0f13;text-align:center
+}
+.resultado p{margin:0;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.8px;text-transform:uppercase}
+.valor,.repasse{margin:9px 0 5px;font-size:clamp(34px,8vw,44px);line-height:1.1;letter-spacing:-1.4px;color:var(--gold-2);font-weight:800;overflow-wrap:anywhere}
+.detalhe{font-size:13px;color:var(--muted);line-height:1.5}
+.aviso{margin-top:12px;padding:10px 12px;border:1px solid rgba(255,133,133,.2);border-radius:10px;background:rgba(169,43,53,.10);font-size:12px;line-height:1.5;color:var(--danger);text-align:left}
+.acoes{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}
+button{font:inherit}
+.zerar,.mais{
+  padding:10px 13px;border:1px solid transparent;border-radius:10px;background:transparent;
+  color:var(--muted);font-size:13px;font-weight:650;cursor:pointer;transition:.2s
+}
+.zerar:hover,.mais:hover{color:var(--gold-2);border-color:rgba(216,180,90,.28);background:rgba(216,180,90,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+footer{margin-top:20px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1.4px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:520px){
+ body{padding:20px 12px}
+ main{padding:24px 19px;border-radius:16px}
+ h1{font-size:21px}
+}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="marca" aria-label="Nyllo Tech">
+    <div class="marca-texto"><div class="marca-nome">NYLLO TECH</div><div class="marca-sub">TECNOLOGIA PARA O DIA A DIA</div></div>
+  </div>
+  <h1>Calculadora de Taxa</h1>
+  <p class="subtitulo"></p>
+
+  <label for="preco">Valor Original</label>
+  <div class="preco"><span>R$</span><input id="preco" type="text" inputmode="decimal" aria-label="Valor original em reais" placeholder="0,00" autocomplete="off"></div>
+
+  <label for="porcentagem">Porcentagem a aplicar</label>
+  <div class="percentual"><input id="porcentagem" type="text" inputmode="decimal" aria-label="Porcentagem de acréscimo" placeholder="0" autocomplete="off"><span>%</span></div>
+
+  <div class="resultado" aria-live="polite">
+    <p>Valor final com acréscimo</p>
+    <h2 class="valor" id="final">R$ 0,00</h2>
+    <div class="detalhe" id="detalhe"></div>
+    <div class="aviso" id="aviso" hidden></div>
+  </div>
+
+  <div class="acoes"><button class="zerar" id="zerar" type="button">Zerar</button></div>
+</main>
+<footer>NYLLO TECH</footer>
+
+<script>
+"use strict";
+function parseBR(texto){
+  if(texto===null||texto===undefined) return 0;
+  let s=String(texto).replace(/[R$\s%]/g,"");
+  if(!s) return 0;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  const n=Number(s);
+  return Number.isFinite(n)?n:0;
+}
+const moeda=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pctBR=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+function calcularTaxa(preco,pct){
+  const acrescimo=preco*pct/100;
+  return{acrescimo,final:preco+acrescimo};
+}
+
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  function calcular(){
+    const preco=Math.max(0,parseBR($("preco").value));
+    const pctInformado=Math.max(0,parseBR($("porcentagem").value));
+    const r=calcularTaxa(preco,pctInformado);
+    $("final").textContent=moeda(r.final);
+    $("detalhe").textContent=preco>0
+      ?`acréscimo de ${moeda(r.acrescimo)} (${pctBR(pctInformado)})`:"";
+    $("aviso").hidden=true;
+  }
+  function zerar(){
+    $("preco").value="";
+    $("porcentagem").value="";
+    calcular();
+  }
+  $("preco").addEventListener("input",calcular);
+  $("porcentagem").addEventListener("input",calcular);
+  $("zerar").addEventListener("click",zerar);
+  zerar();
+}
+</script>
+</body>
+</html>

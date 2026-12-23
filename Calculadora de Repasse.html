@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090c">
+<meta name="description" content="Calculadora de repasse da Shopee e do TikTok Shop.">
+<title>Calculadora de Repasse | ED Calhas</title>
+<style>
+
+:root{
+  color-scheme:dark;
+  --bg:#08090c;--surface:#111318;--surface-2:#181b22;--field:#0c0e12;
+  --line:#292e38;--gold:#d8b45a;--gold-2:#f0d58a;--red:#a92b35;
+  --text:#f5f5f6;--muted:#a3a8b3;--danger:#ff8585;--success:#8ed6ad;
+  --radius:18px;--shadow:0 24px 70px rgba(0,0,0,.42)
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;padding:34px 16px 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 0%,rgba(216,180,90,.10),transparent 42%),var(--bg);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+main{
+  width:100%;max-width:480px;padding:30px;
+  background:linear-gradient(145deg,rgba(255,255,255,.025),transparent 42%),var(--surface);
+  border:1px solid rgba(216,180,90,.38);border-radius:var(--radius);box-shadow:var(--shadow)
+}
+.marca{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto 22px;width:100%}
+.marca-nome{font-size:12px;letter-spacing:2.5px;font-weight:800;color:var(--gold-2)}
+.marca-sub{font-size:9px;letter-spacing:1.8px;color:var(--muted);margin-top:2px}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.5px;margin:0 0 7px;text-align:center;font-weight:750}
+.subtitulo{margin:0 0 26px;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:600;color:#c6cad2;margin:0 0 9px}
+.preco,.percentual{
+  display:flex;align-items:center;gap:10px;padding:0 16px;
+  background:var(--field);border:1px solid var(--line);border-radius:13px;transition:border-color .2s,box-shadow .2s
+}
+.preco{margin-bottom:20px}
+.preco span,.percentual span{color:var(--gold);font-size:17px;font-weight:650}
+.preco input,.percentual input{
+  width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text)
+}
+.preco input{padding:16px 0;font-size:30px;font-weight:750;letter-spacing:-.5px}
+.percentual input{padding:13px 0;font-size:18px;font-weight:650}
+.preco:focus-within,.percentual:focus-within,.campo input:focus,.campo select:focus{
+  border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,180,90,.12);outline:0
+}
+input::placeholder{color:#626875}
+.resultado{
+  margin-top:26px;padding:22px 18px 19px;border:1px solid rgba(216,180,90,.23);
+  border-radius:15px;background:linear-gradient(145deg,rgba(216,180,90,.075),transparent 70%),#0d0f13;text-align:center
+}
+.resultado p{margin:0;color:var(--muted);font-size:12px;font-weight:650;letter-spacing:.8px;text-transform:uppercase}
+.valor,.repasse{margin:9px 0 5px;font-size:clamp(34px,8vw,44px);line-height:1.1;letter-spacing:-1.4px;color:var(--gold-2);font-weight:800;overflow-wrap:anywhere}
+.detalhe{font-size:13px;color:var(--muted);line-height:1.5}
+.aviso{margin-top:12px;padding:10px 12px;border:1px solid rgba(255,133,133,.2);border-radius:10px;background:rgba(169,43,53,.10);font-size:12px;line-height:1.5;color:var(--danger);text-align:left}
+.acoes{display:flex;justify-content:flex-end;align-items:center;margin-top:12px}
+button{font:inherit}
+.zerar,.mais{
+  padding:10px 13px;border:1px solid transparent;border-radius:10px;background:transparent;
+  color:var(--muted);font-size:13px;font-weight:650;cursor:pointer;transition:.2s
+}
+.zerar:hover,.mais:hover{color:var(--gold-2);border-color:rgba(216,180,90,.28);background:rgba(216,180,90,.06)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+footer{margin-top:20px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1.4px;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:520px){
+ body{padding:20px 12px}
+ main{padding:24px 19px;border-radius:16px}
+ h1{font-size:21px}
+}
+
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:var(--field);border:1px solid var(--line);border-radius:13px;margin-bottom:23px}
+.aba{padding:12px 8px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:750;cursor:pointer;transition:.2s}
+.aba.ativa{background:linear-gradient(135deg,var(--red),#76232b);color:white;box-shadow:0 5px 16px rgba(169,43,53,.24)}
+.preco{margin-bottom:0}.resultado{margin-top:20px}
+.lucro{margin-top:12px;font-size:14px;font-weight:750;color:var(--success)}
+.linhas{margin-top:17px;padding-top:13px;border-top:1px solid var(--line)}
+.linha{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:13px;color:var(--muted)}
+.linha strong{color:var(--text);font-weight:650;white-space:nowrap}
+.acoes{justify-content:space-between}.opcoes{margin-top:7px;padding-top:19px;border-top:1px solid var(--line)}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campo{margin-bottom:14px;min-width:0}
+.campo input,.campo select{width:100%;min-width:0;padding:12px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:14px}
+.marcador{display:flex;gap:10px;align-items:flex-start;margin:5px 0 15px;font-size:13px;line-height:1.45;color:#e2e4e8;cursor:pointer}
+.marcador input{width:17px;height:17px;margin:1px 0 0;flex:none;accent-color:var(--gold)}
+.necessario{font-size:13px;color:var(--muted);margin:2px 0 16px;line-height:1.5}
+.necessario strong{display:block;margin-top:5px;color:var(--gold-2);font-size:22px}
+.copiar{width:100%;padding:13px;border:1px solid rgba(216,180,90,.38);border-radius:11px;background:rgba(216,180,90,.08);color:var(--gold-2);font-size:13px;font-weight:750;cursor:pointer}
+.copiar:hover{background:rgba(216,180,90,.15);border-color:var(--gold)}
+.comparativo{margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--field);font-size:12px;line-height:1.65;color:var(--muted);text-align:center}
+.comparativo strong{color:var(--text)}
+.taxas{margin:15px 0 0;font-size:11px;line-height:1.6;color:#858b96}
+@media(max-width:420px){.grade{grid-template-columns:1fr;gap:0}.repasse{font-size:35px}}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="marca" aria-label="Nyllo Tech">
+    <div class="marca-texto"><div class="marca-nome">NYLLO TECH</div><div class="marca-sub">TECNOLOGIA PARA O DIA A DIA</div></div>
+  </div>
+  <h1>Calculadora de Repasse</h1>
+
+  <div class="abas" role="tablist" aria-label="Plataforma">
+    <button class="aba ativa" id="aba-shopee" role="tab" aria-controls="painel-shopee" aria-selected="true" type="button">Shopee</button>
+    <button class="aba" id="aba-tiktok" role="tab" aria-controls="painel-tiktok" aria-selected="false" type="button">TikTok Shop</button>
+  </div>
+
+  <section id="painel-shopee">
+    <label for="s-preco">Preço de venda</label>
+    <div class="preco"><span>R$</span><input id="s-preco" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div class="resultado" aria-live="polite" aria-atomic="true">
+      <p>Você recebe</p>
+      <h2 class="repasse" id="s-repasse">R$ 0,00</h2>
+      <div class="detalhe" id="s-detalhe"></div>
+      <div class="lucro" id="s-lucro" hidden></div>
+      <div class="aviso" id="s-aviso" hidden></div>
+      <div class="linhas" id="s-linhas"></div>
+    </div>
+    <div class="acoes"><button class="mais" id="s-mais" type="button" aria-expanded="false">Mais opções +</button><button class="mais" id="s-zerar" type="button">Zerar</button></div>
+    <div class="opcoes" id="s-opcoes" hidden>
+      <div class="grade">
+        <div class="campo"><label for="s-qtd">Quantidade</label>
+          <input id="s-qtd" type="number" min="1" step="1" value="1"></div>
+        <div class="campo"><label for="s-custo">Custo do item (R$)</label>
+          <input id="s-custo" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      </div>
+      <div class="campo"><label for="s-conta">Tipo de conta</label>
+        <select id="s-conta">
+          <option value="padrao">CNPJ ou CPF até 450 pedidos em 90 dias</option>
+          <option value="cpf450">CPF acima de 450 pedidos (+ R$ 3,00/item)</option>
+        </select></div>
+      <div class="grade">
+        <div class="campo"><label for="s-extra">Taxa extra (%)</label>
+          <input id="s-extra" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        <div class="campo"><label for="s-outros">Outros custos (R$)</label>
+          <input id="s-outros" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      </div>
+      <div class="campo"><label for="s-desejado">Quero receber líquido por item (R$)</label>
+        <input id="s-desejado" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <p class="necessario" id="s-necessario" hidden></p>
+      <button class="copiar" id="s-copiar" type="button">Copiar resumo</button>
+    </div>
+  </section>
+
+  <section id="painel-tiktok" hidden>
+    <label for="t-preco">Preço de venda</label>
+    <div class="preco"><span>R$</span><input id="t-preco" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+    <div class="resultado" aria-live="polite" aria-atomic="true">
+      <p>Você recebe</p>
+      <h2 class="repasse" id="t-repasse">R$ 0,00</h2>
+      <div class="detalhe" id="t-detalhe"></div>
+      <div class="lucro" id="t-lucro" hidden></div>
+      <div class="aviso" id="t-aviso" hidden></div>
+      <div class="linhas" id="t-linhas"></div>
+    </div>
+    <div class="acoes"><button class="mais" id="t-mais" type="button" aria-expanded="false">Mais opções +</button><button class="mais" id="t-zerar" type="button">Zerar</button></div>
+    <div class="opcoes" id="t-opcoes" hidden>
+      <div class="grade">
+        <div class="campo"><label for="t-qtd">Quantidade</label>
+          <input id="t-qtd" type="number" min="1" step="1" value="1"></div>
+        <div class="campo"><label for="t-custo">Custo do item (R$)</label>
+          <input id="t-custo" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      </div>
+      <label class="marcador" for="t-envio">
+        <input id="t-envio" type="checkbox" checked>
+        <span>Programa de Taxas de Envio (6%, até R$ 50,00/item)</span>
+      </label>
+      <label class="marcador" for="t-novo">
+        <input id="t-novo" type="checkbox">
+        <span>Comissão 0% de novo vendedor</span>
+      </label>
+      <div class="grade">
+        <div class="campo"><label for="t-afiliado">Afiliado (%)</label>
+          <input id="t-afiliado" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+        <div class="campo"><label for="t-outros">Outros custos (R$)</label>
+          <input id="t-outros" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      </div>
+      <div class="campo"><label for="t-desejado">Quero receber líquido por item (R$)</label>
+        <input id="t-desejado" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+      <p class="necessario" id="t-necessario" hidden></p>
+      <button class="copiar" id="t-copiar" type="button">Copiar resumo</button>
+    </div>
+  </section>
+
+  <div class="comparativo" id="comparativo" hidden></div>
+</main>
+<footer>NYLLO TECH</footer>
+
+<script>
+"use strict";
+function parseBR(texto){
+  if(texto===null||texto===undefined) return 0;
+  let s=String(texto).replace(/[R$\s%]/g,"");
+  if(!s) return 0;
+  if(s.includes(",")) s=s.replace(/\./g,"").replace(",",".");
+  const n=Number(s);
+  return Number.isFinite(n)?n:0;
+}
+const moeda=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pctBR=v=>v.toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+
+/* Shopee — tabela vigente desde 01/10/2026 */
+function taxasShopee(preco,cpfAcima450,taxaExtraPct){
+  let aliquota,fixa;
+  if(preco<9){aliquota=.20;fixa=preco/2}
+  else if(preco<80){aliquota=.20;fixa=4.50}
+  else if(preco<100){aliquota=.14;fixa=16}
+  else if(preco<200){aliquota=.14;fixa=20}
+  else{aliquota=.14;fixa=26}
+  const comissao=preco*aliquota;
+  const adicional=cpfAcima450?3:0;
+  const extra=preco*(taxaExtraPct/100);
+  const total=comissao+fixa+adicional+extra;
+  return{aliquota,fixa,comissao,adicional,extra,total,repasse:preco-total};
+}
+/* TikTok Shop — tabela vigente desde 15/07/2026 */
+function taxasTiktok(preco,programaEnvio,comissaoZero,afiliadoPct){
+  const aliquota=comissaoZero?0:(preco<50?.10:.06);
+  const fixa=preco<50?4:6;
+  const comissao=preco*aliquota;
+  const envio=programaEnvio?Math.min(preco*.06,50):0;
+  const afiliado=preco*(afiliadoPct/100);
+  const total=comissao+fixa+envio+afiliado;
+  return{aliquota,fixa,comissao,envio,afiliado,total,repasse:preco-total};
+}
+/* Menor preço (em centavos) cujo repasse por item atinge o valor desejado */
+function precoParaReceber(desejado,segmentos,repasseDe){
+  if(!(desejado>0)) return null;
+  const candidatos=[];
+  for(const seg of segmentos){
+    if(seg.coef<=0) continue;
+    const preco=(desejado+seg.fixo)/seg.coef;
+    if(preco>=seg.min&&preco<seg.max) candidatos.push(preco);
+  }
+  if(!candidatos.length) return null;
+  let centavos=Math.ceil(Math.min(...candidatos)*100-1e-9);
+  for(let i=0;i<200000;i++,centavos++){
+    if(repasseDe(centavos/100)>=desejado-1e-9) return centavos/100;
+  }
+  return null;
+}
+function precoShopeeParaReceber(desejado,cpfAcima450,taxaExtraPct){
+  const extra=taxaExtraPct/100, adic=cpfAcima450?3:0;
+  return precoParaReceber(desejado,[
+    {min:0,max:9,coef:.30-extra,fixo:adic},
+    {min:9,max:80,coef:.80-extra,fixo:4.50+adic},
+    {min:80,max:100,coef:.86-extra,fixo:16+adic},
+    {min:100,max:200,coef:.86-extra,fixo:20+adic},
+    {min:200,max:Infinity,coef:.86-extra,fixo:26+adic}
+  ],p=>taxasShopee(p,cpfAcima450,taxaExtraPct).repasse);
+}
+function precoTiktokParaReceber(desejado,programaEnvio,comissaoZero,afiliadoPct){
+  const af=afiliadoPct/100, envioPct=programaEnvio?.06:0;
+  const com1=comissaoZero?0:.10, com2=comissaoZero?0:.06;
+  const teto=programaEnvio?50/.06:Infinity;
+  return precoParaReceber(desejado,[
+    {min:0,max:50,coef:1-com1-envioPct-af,fixo:4},
+    {min:50,max:teto,coef:1-com2-envioPct-af,fixo:6},
+    {min:Math.max(50,teto),max:Infinity,coef:1-com2-af,fixo:6+(programaEnvio?50:0)}
+  ],p=>taxasTiktok(p,programaEnvio,comissaoZero,afiliadoPct).repasse);
+}
+
+if(typeof document!=="undefined"){
+  const $=id=>document.getElementById(id);
+  const resumos={shopee:"",tiktok:""};
+  const repasseItem={shopee:null,tiktok:null};
+  const linha=(rotulo,valor)=>`<div class="linha"><span>${rotulo}</span><strong>${valor}</strong></div>`;
+
+  function mostrar(prefixo,plataforma,preco,qtd,custo,outros,linhas,totalItem,repasseUnit){
+    const bruto=preco*qtd, repasseTotal=repasseUnit*qtd;
+    $(prefixo+"-repasse").textContent=moeda(preco>0?repasseTotal:0);
+    $(prefixo+"-detalhe").textContent=preco>0
+      ?(qtd>1?`${moeda(repasseUnit)} por item · `:"")+`taxas de ${moeda(totalItem*qtd)} (${pctBR(totalItem/preco*100)})`
+      :"";
+    $(prefixo+"-linhas").innerHTML=preco>0?linhas:"";
+    const lucroEl=$(prefixo+"-lucro");
+    if(preco>0&&custo>0){
+      const lucro=repasseTotal-(custo+outros)*qtd;
+      lucroEl.textContent=`Lucro: ${moeda(lucro)} (${pctBR(lucro/bruto*100)})`;
+      lucroEl.hidden=false;
+    }else if(preco>0&&outros>0){
+      lucroEl.textContent=`Depois dos outros custos: ${moeda(repasseTotal-outros*qtd)}`;
+      lucroEl.hidden=false;
+    }else lucroEl.hidden=true;
+    resumos[plataforma]=preco>0
+      ?`${plataforma==="shopee"?"Shopee":"TikTok Shop"} — preço ${moeda(preco)} × ${qtd}\nTaxas: ${moeda(totalItem*qtd)} | Repasse: ${moeda(repasseTotal)} (${moeda(repasseUnit)}/item)`
+       +(custo>0?`\nLucro estimado: ${moeda(repasseTotal-(custo+outros)*qtd)}`:"")
+      :"";
+    repasseItem[plataforma]=preco>0?repasseUnit:null;
+  }
+  function necessario(prefixo,desejado,precoNec){
+    const el=$(prefixo+"-necessario");
+    if(desejado>0){
+      el.innerHTML=precoNec?`Preço de venda necessário: <strong>${moeda(precoNec)}</strong>`
+                            :"Não é possível receber esse valor com essas taxas.";
+      el.hidden=false;
+    }else el.hidden=true;
+  }
+  function calcularShopee(){
+    const preco=Math.max(0,parseBR($("s-preco").value));
+    const qtd=Math.max(1,Math.floor(parseBR($("s-qtd").value))||1);
+    const custo=Math.max(0,parseBR($("s-custo").value));
+    const outros=Math.max(0,parseBR($("s-outros").value));
+    const extraPct=Math.min(100,Math.max(0,parseBR($("s-extra").value)));
+    const cpf450=$("s-conta").value==="cpf450";
+    const t=taxasShopee(preco,cpf450,extraPct);
+    let linhas=linha(`Comissão (${pctBR(t.aliquota*100)})`,"− "+moeda(t.comissao*qtd));
+    linhas+=linha("Taxa fixa por item","− "+moeda(t.fixa*qtd));
+    if(t.adicional>0) linhas+=linha("Adicional CPF","− "+moeda(t.adicional*qtd));
+    if(t.extra>0) linhas+=linha(`Taxa extra (${pctBR(extraPct)})`,"− "+moeda(t.extra*qtd));
+    mostrar("s","shopee",preco,qtd,custo,outros,linhas,t.total,t.repasse);
+    const aviso=$("s-aviso");
+    if(preco>0&&t.repasse<0){
+      aviso.textContent="Nesse preço as taxas passam do valor da venda.";
+      aviso.hidden=false;
+    }else if(preco>=75&&preco<80){
+      aviso.textContent="A partir de R$ 80,00 a taxa fixa salta para R$ 16,00 e o repasse cai.";
+      aviso.hidden=false;
+    }else aviso.hidden=true;
+    const desejado=parseBR($("s-desejado").value);
+    necessario("s",desejado,precoShopeeParaReceber(desejado,cpf450,extraPct));
+  }
+  function calcularTiktok(){
+    const preco=Math.max(0,parseBR($("t-preco").value));
+    const qtd=Math.max(1,Math.floor(parseBR($("t-qtd").value))||1);
+    const custo=Math.max(0,parseBR($("t-custo").value));
+    const outros=Math.max(0,parseBR($("t-outros").value));
+    const afiliadoPct=Math.min(100,Math.max(0,parseBR($("t-afiliado").value)));
+    const envio=$("t-envio").checked, novo=$("t-novo").checked;
+    const t=taxasTiktok(preco,envio,novo,afiliadoPct);
+    let linhas=linha(novo?"Comissão (0% novo vendedor)":`Comissão (${pctBR(t.aliquota*100)})`,"− "+moeda(t.comissao*qtd));
+    linhas+=linha("Taxa por item","− "+moeda(t.fixa*qtd));
+    if(envio) linhas+=linha("Programa de Envio (6%)","− "+moeda(t.envio*qtd));
+    if(t.afiliado>0) linhas+=linha(`Afiliado (${pctBR(afiliadoPct)})`,"− "+moeda(t.afiliado*qtd));
+    mostrar("t","tiktok",preco,qtd,custo,outros,linhas,t.total,t.repasse);
+    const aviso=$("t-aviso");
+    aviso.hidden=!(preco>0&&t.repasse<0);
+    if(!aviso.hidden) aviso.textContent="Nesse preço as taxas passam do valor da venda.";
+    const desejado=parseBR($("t-desejado").value);
+    necessario("t",desejado,precoTiktokParaReceber(desejado,envio,novo,afiliadoPct));
+  }
+  function comparativo(){
+    const el=$("comparativo");
+    const opcoesAbertas=!$("s-opcoes").hidden||!$("t-opcoes").hidden;
+    if(!opcoesAbertas||repasseItem.shopee===null||repasseItem.tiktok===null){el.hidden=true;return}
+    const dif=repasseItem.tiktok-repasseItem.shopee;
+    const maior=dif>.005?"TikTok Shop":dif<-.005?"Shopee":null;
+    el.innerHTML=`Por item — Shopee <strong>${moeda(repasseItem.shopee)}</strong> · TikTok Shop <strong>${moeda(repasseItem.tiktok)}</strong>`
+      +(maior?`<br>No ${maior} sobram <strong>${moeda(Math.abs(dif))}</strong> a mais.`:"<br>Empate no repasse.");
+    el.hidden=false;
+  }
+  function calcularTudo(){calcularShopee();calcularTiktok();comparativo()}
+  function trocarAba(qual){
+    const shopee=qual==="shopee";
+    $("aba-shopee").classList.toggle("ativa",shopee);
+    $("aba-tiktok").classList.toggle("ativa",!shopee);
+    $("aba-shopee").setAttribute("aria-selected",shopee);
+    $("aba-tiktok").setAttribute("aria-selected",!shopee);
+    $("painel-shopee").hidden=!shopee;
+    $("painel-tiktok").hidden=shopee;
+  }
+  $("aba-shopee").addEventListener("click",()=>trocarAba("shopee"));
+  $("aba-tiktok").addEventListener("click",()=>trocarAba("tiktok"));
+  ["s","t"].forEach(p=>{
+    $(p+"-mais").addEventListener("click",()=>{
+      const opcoes=$(p+"-opcoes"), abrir=opcoes.hidden;
+      opcoes.hidden=!abrir;
+      $(p+"-mais").textContent=abrir?"Menos opções −":"Mais opções +";
+      $(p+"-mais").setAttribute("aria-expanded",abrir);
+      comparativo();
+    });
+  });
+  function zerarTudo(){
+    document.querySelectorAll("input,select").forEach(el=>{
+      if(el.type==="checkbox") el.checked=(el.id==="t-envio");
+      else if(el.tagName==="SELECT") el.value="padrao";
+      else el.value=(el.id==="s-qtd"||el.id==="t-qtd")?"1":"";
+    });
+    ["s","t"].forEach(p=>{
+      $(p+"-opcoes").hidden=true;
+      $(p+"-mais").textContent="Mais opções +";
+      $(p+"-mais").setAttribute("aria-expanded","false");
+    });
+    try{localStorage.removeItem("calculadora-repasse")}catch(e){}
+    calcularTudo();
+  }
+  $("s-zerar").addEventListener("click",zerarTudo);
+  $("t-zerar").addEventListener("click",zerarTudo);
+
+  async function copiar(plataforma,botao){
+    if(!resumos[plataforma]) return;
+    try{await navigator.clipboard.writeText(resumos[plataforma])}
+    catch(e){
+      const area=document.createElement("textarea");
+      area.value=resumos[plataforma];
+      document.body.appendChild(area); area.select();
+      document.execCommand("copy"); area.remove();
+    }
+    const original=botao.textContent;
+    botao.textContent="Resumo copiado";
+    setTimeout(()=>{botao.textContent=original},1800);
+  }
+  $("s-copiar").addEventListener("click",e=>copiar("shopee",e.currentTarget));
+  $("t-copiar").addEventListener("click",e=>copiar("tiktok",e.currentTarget));
+  document.querySelectorAll("input,select").forEach(el=>{
+    el.addEventListener("input",calcularTudo);
+    el.addEventListener("change",calcularTudo);
+  });
+  zerarTudo();
+}
+</script>
+</body>
+</html>
